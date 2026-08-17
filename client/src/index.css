@@ -1,0 +1,53 @@
+:root {
+  --accent: #b91c1c;
+  --accent-hover: #991b1b;
+  --accent-wash: rgba(185, 28, 28, 0.07);
+  --bg: #f7f7f6;
+  --ink: #18181b;
+  --muted: #78716c;
+  --muted-2: #a8a29e;
+  --border: rgba(0, 0, 0, 0.07);
+  --border-strong: rgba(0, 0, 0, 0.12);
+  --card: #fff;
+  --green: #15803d;
+  --amber: #a16207;
+  --teal: #0f766e;
+  --slate: #57534e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--accent-hover);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.mono {
+  font-family: ui-monospace, Menlo, monospace;
+}

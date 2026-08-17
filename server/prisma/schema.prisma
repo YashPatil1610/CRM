@@ -1,0 +1,237 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Car size/price band. Every service price is basePrice * CarBand.multiplier.
+model CarBand {
+  id         String    @id @default(cuid())
+  name       String    @unique
+  example    String
+  multiplier Float
+  sortOrder  Int
+  vehicles   Vehicle[]
+
+  @@map("car_bands")
+}
+
+model ServiceGroup {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  sortOrder Int
+  services  Service[]
+
+  @@map("service_groups")
+}
+
+model Service {
+  id             String           @id @default(cuid())
+  groupId        String
+  group          ServiceGroup     @relation(fields: [groupId], references: [id])
+  name           String
+  note           String
+  basePrice      Int // sedan-band price, in rupees
+  durationHrs    Float
+  sortOrder      Int
+  bookingLines   BookingService[]
+  invoiceLines   InvoiceLine[]
+
+  @@map("services")
+}
+
+model Customer {
+  id             String    @id @default(cuid())
+  name           String
+  phone          String
+  email          String?
+  customerSince  DateTime  @default(now())
+  vehicles       Vehicle[]
+  bookings       Booking[]
+  jobs           Job[]
+  invoices       Invoice[]
+
+  @@map("customers")
+}
+
+model Vehicle {
+  id         String    @id @default(cuid())
+  customerId String
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  make       String
+  model      String
+  carBandId  String
+  carBand    CarBand   @relation(fields: [carBandId], references: [id])
+  regNumber  String
+  colour     String?
+  notes      String? // e.g. "PPF applied Aug 2026 · warranty to 2036"
+  bookings   Booking[]
+  jobs       Job[]
+
+  @@map("vehicles")
+}
+
+model Bay {
+  id       String @id @default(cuid())
+  name     String @unique
+  sortOrder Int
+  jobs     Job[]
+
+  @@map("bays")
+}
+
+model Staff {
+  id       String  @id @default(cuid())
+  name     String
+  initials String
+  role     String
+  skills   String
+  jobs     Job[]
+
+  @@map("staff")
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model Booking {
+  id         String           @id @default(cuid())
+  customerId String
+  customer   Customer         @relation(fields: [customerId], references: [id])
+  vehicleId  String
+  vehicle    Vehicle          @relation(fields: [vehicleId], references: [id])
+  date       DateTime
+  slotLabel  String // e.g. "9:00 AM"
+  status     BookingStatus    @default(PENDING)
+  services   BookingService[]
+  job        Job?
+  createdAt  DateTime         @default(now())
+
+  @@map("bookings")
+}
+
+model BookingService {
+  id        String  @id @default(cuid())
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id])
+  price     Int // price locked in at time of booking (base * band multiplier)
+
+  @@map("booking_services")
+}
+
+enum JobStatus {
+  WAITING
+  PREP
+  IN_BAY
+  READY
+  DONE
+}
+
+model Job {
+  id          String     @id @default(cuid())
+  jobNumber   String     @unique
+  bookingId   String?    @unique
+  booking     Booking?   @relation(fields: [bookingId], references: [id])
+  customerId  String
+  customer    Customer   @relation(fields: [customerId], references: [id])
+  vehicleId   String
+  vehicle     Vehicle    @relation(fields: [vehicleId], references: [id])
+  bayId       String?
+  bay         Bay?       @relation(fields: [bayId], references: [id])
+  staffId     String?
+  staff       Staff?     @relation(fields: [staffId], references: [id])
+  status      JobStatus  @default(WAITING)
+  promisedAt  DateTime?
+  startedAt   DateTime?
+  scheduledStart DateTime?
+  scheduledEnd   DateTime?
+  assignedColor  String? // hex color for calendar/floor-board card accent
+  notes       String?
+  tasks       JobTask[]
+  photos      JobPhoto[]
+  invoice     Invoice?
+  createdAt   DateTime   @default(now())
+
+  @@map("jobs")
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+}
+
+model JobTask {
+  id        String     @id @default(cuid())
+  jobId     String
+  job       Job        @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  name      String
+  note      String
+  status    TaskStatus @default(PENDING)
+  doneAt    DateTime?
+  sortOrder Int
+
+  @@map("job_tasks")
+}
+
+model JobPhoto {
+  id    String @id @default(cuid())
+  jobId String
+  job   Job    @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  label String // e.g. "front 3/4"
+
+  @@map("job_photos")
+}
+
+model Invoice {
+  id            String        @id @default(cuid())
+  invoiceNumber String        @unique
+  jobId         String        @unique
+  job           Job           @relation(fields: [jobId], references: [id])
+  customerId    String
+  customer      Customer      @relation(fields: [customerId], references: [id])
+  issueDate     DateTime      @default(now())
+  subtotal      Int
+  taxRate       Float         @default(0.18)
+  advancePaid   Int           @default(0)
+  lines         InvoiceLine[]
+  payments      Payment[]
+
+  @@map("invoices")
+}
+
+model InvoiceLine {
+  id        String   @id @default(cuid())
+  invoiceId String
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  serviceId String?
+  service   Service? @relation(fields: [serviceId], references: [id])
+  name      String
+  note      String?
+  qty       Int      @default(1)
+  rate      Int
+  amount    Int
+  sortOrder Int
+
+  @@map("invoice_lines")
+}
+
+model Payment {
+  id        String   @id @default(cuid())
+  invoiceId String
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  when      DateTime @default(now())
+  label     String // e.g. "advance, UPI" or "Balance due on delivery"
+  amount    Int
+  received  Boolean  @default(true)
+
+  @@map("payments")
+}
