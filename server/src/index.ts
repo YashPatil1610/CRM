@@ -1,4 +1,5 @@
 import "dotenv/config";
+import path from "path";
 import express from "express";
 import cors from "cors";
 import { metaRouter } from "./routes/meta";
@@ -26,6 +27,12 @@ app.use("/api/reports", reportsRouter);
 app.use("/api/dashboard", dashboardRouter);
 
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
+
+const clientDist = path.join(__dirname, "../../client/dist");
+app.use(express.static(clientDist));
+app.get(/^(?!\/api).*/, (_req, res) => {
+  res.sendFile(path.join(clientDist, "index.html"));
+});
 
 const port = Number(process.env.PORT) || 4000;
 app.listen(port, () => console.log(`API listening on :${port}`));

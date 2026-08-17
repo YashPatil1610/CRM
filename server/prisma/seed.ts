@@ -7,6 +7,12 @@ const round100 = (n: number) => Math.round(n / 100) * 100;
 const A = "#b91c1c";
 
 async function main() {
+  const already = await prisma.carBand.count();
+  if (already > 0) {
+    console.log("Database already has data — skipping seed.");
+    return;
+  }
+
   await prisma.payment.deleteMany();
   await prisma.invoiceLine.deleteMany();
   await prisma.invoice.deleteMany();
