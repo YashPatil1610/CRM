@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics=""><meta name="design_doc_mode" content="canvas"><style>
+body{margin:0;background:#eceae7;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#b91c1c}a:hover{color:#7f1d1d}
+.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}
+.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}
+.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}
+.dv-tname{font:600 13px/1.2 system-ui,sans-serif;color:#1a1a1a}
+.dv-opts{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}
+.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.55)}
+.dv-card{max-width:100%;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.07);overflow:hidden}
+.dv-opt:target .dv-oid{background:#b91c1c;color:#fff}
+.dv-next{margin:22px 0 0;font:12px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.5)}
+</style></helmet>
+
+<section class="dv-turn" id="t1">
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Detailing CRM — first pass</span></div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="1a">
+<div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Full working prototype — click the sidebar; booking flow is live (car type changes every price)</div>
+<div class="dv-card" style="width:1380px">
+<div style="position:relative;display:flex;height:880px;background:#f7f7f6;color:#18181b">
+
+  <div style="width:216px;flex:none;background:#fff;border-right:1px solid rgba(0,0,0,.07);display:flex;flex-direction:column;padding:18px 0">
+    <div style="display:flex;align-items:center;gap:9px;padding:0 18px 20px">
+      <div style="width: 26px; height: 26px; border-radius: 7px; background: url(&quot;./cropped-new-files-logo-1--msxdfb8n-w5qe.webp&quot;) center / cover no-repeat"></div>
+      <div style="font-size:14px;font-weight:600;letter-spacing:-.2px">Kini Automotives<br></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:2px;padding:0 10px">
+      <sc-for list="{{ nav }}" as="item" hint-placeholder-count="8">
+        <div onClick="{{ item.go }}" style="{{ item.style }}" style-hover="background:rgba(0,0,0,.04)">
+          <span style="font-size:12.5px">{{ item.label }}</span>
+          <sc-if value="{{ item.badge }}"><span style="margin-left:auto;font:600 10px ui-monospace,Menlo,monospace;background:rgba(185,28,28,.1);color:#b91c1c;padding:2px 6px;border-radius:20px">{{ item.badge }}</span></sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-top:auto;padding:16px 18px 0;border-top:1px solid rgba(0,0,0,.06)">
+      <div style="display:flex;align-items:center;gap:9px">
+        <div style="width:28px;height:28px;border-radius:50%;background:#e4e2df;display:flex;align-items:center;justify-content:center;font:600 11px sans-serif;color:#57534e">RK</div>
+        <div><div style="font-size:12px;font-weight:600">Ravi Kulkarni</div><div style="font-size:10.5px;color:#78716c">Owner</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+    <div style="height:58px;flex:none;background:#fff;border-bottom:1px solid rgba(0,0,0,.07);display:flex;align-items:center;gap:16px;padding:0 24px">
+      <div style="font-size:15px;font-weight:600;letter-spacing:-.2px">{{ title }}</div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+        <div style="width:230px;height:32px;border:1px solid rgba(0,0,0,.1);border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:12px;color:#a8a29e">Search customer, car or job…</div>
+        <div onClick="{{ goBooking }}" style="height:32px;background:#b91c1c;color:#fff;border-radius:8px;display:flex;align-items:center;padding:0 14px;font-size:12px;font-weight:600;cursor:pointer" style-hover="background:#991b1b">New booking</div>
+      </div>
+    </div>
+
+    <div style="flex:1;overflow:auto;padding:24px">
+
+      <sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+          <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+            <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:16px 16px 14px">
+              <div style="font-size:11px;color:#78716c;text-transform:uppercase;letter-spacing:.06em">{{ k.label }}</div>
+              <div style="font-size:26px;font-weight:600;letter-spacing:-.8px;margin-top:8px">{{ k.value }}</div>
+              <div style="font-size:11px;color:#78716c;margin-top:4px">{{ k.sub }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:start">
+          <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px">
+            <div style="padding:14px 16px;border-bottom:1px solid rgba(0,0,0,.06);display:flex;align-items:baseline;gap:10px">
+              <div style="font-size:13px;font-weight:600">Bay status</div>
+              <div style="font-size:11px;color:#78716c">4 bays · 2 detailers free</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:16px">
+              <sc-for list="{{ bays }}" as="b" hint-placeholder-count="4">
+                <div style="border:1px solid rgba(0,0,0,.08);border-radius:9px;padding:12px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div style="{{ b.dot }}"></div>
+                    <div style="font-size:12px;font-weight:600">{{ b.name }}</div>
+                    <div style="margin-left:auto;font:11px ui-monospace,Menlo,monospace;color:#78716c">{{ b.eta }}</div>
+                  </div>
+                  <div style="font-size:13px;font-weight:600;margin-top:10px;letter-spacing:-.2px">{{ b.car }}</div>
+                  <div style="font-size:11.5px;color:#78716c;margin-top:3px">{{ b.job }}</div>
+                  <div style="height:5px;border-radius:4px;background:rgba(0,0,0,.07);margin-top:11px;overflow:hidden"><div style="{{ b.bar }}"></div></div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px">
+            <div style="padding:14px 16px;border-bottom:1px solid rgba(0,0,0,.06);font-size:13px;font-weight:600">Today · arrivals</div>
+            <div>
+              <sc-for list="{{ arrivals }}" as="a" hint-placeholder-count="5">
+                <div onClick="{{ goJob }}" style="display:flex;gap:12px;align-items:center;padding:11px 16px;border-bottom:1px solid rgba(0,0,0,.05);cursor:pointer" style-hover="background:#fafaf9">
+                  <div style="font:600 11.5px ui-monospace,Menlo,monospace;color:#78716c;width:44px">{{ a.time }}</div>
+                  <div style="min-width:0">
+                    <div style="font-size:12.5px;font-weight:600">{{ a.car }}</div>
+                    <div style="font-size:11px;color:#78716c">{{ a.svc }}</div>
+                  </div>
+                  <div style="{{ a.tag }}">{{ a.type }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ isBooking }}">
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;gap:8px;align-items:center">
+            <sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+              <div onClick="{{ s.go }}" style="{{ s.style }}">{{ s.label }}</div>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ step1 }}">
+          <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:18px">
+            <div style="font-size:13px;font-weight:600">Which vehicle?</div>
+            <div style="font-size:11.5px;color:#78716c;margin-top:4px">Category sets the price band for every service.</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px">
+              <sc-for list="{{ carTypes }}" as="c" hint-placeholder-count="6">
+                <div onClick="{{ c.pick }}" style="{{ c.style }}">
+                  <div style="height:30px;border-radius:5px;background:repeating-linear-gradient(135deg,rgba(0,0,0,.07) 0 4px,transparent 4px 8px)"></div>
+                  <div style="font-size:13px;font-weight:600;margin-top:11px">{{ c.name }}</div>
+                  <div style="font-size:11px;color:#78716c;margin-top:3px">{{ c.eg }}</div>
+                  <div style="font:600 11px ui-monospace,Menlo,monospace;color:#b91c1c;margin-top:8px">{{ c.mult }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(0,0,0,.06);display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+              <div><div style="font-size:11px;color:#78716c;margin-bottom:5px">Make &amp; model</div><div style="height:34px;border:1px solid rgba(0,0,0,.12);border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:12px">Toyota Fortuner</div></div>
+              <div><div style="font-size:11px;color:#78716c;margin-bottom:5px">Reg. number</div><div style="height:34px;border:1px solid rgba(0,0,0,.12);border-radius:8px;display:flex;align-items:center;padding:0 10px;font:12px ui-monospace,Menlo,monospace">MH 12 JQ 8841</div></div>
+              <div><div style="font-size:11px;color:#78716c;margin-bottom:5px">Colour / finish</div><div style="height:34px;border:1px solid rgba(0,0,0,.12);border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:12px;color:#a8a29e">Pearl white — gloss</div></div>
+            </div>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ step2 }}">
+          <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px">
+            <div style="padding:16px 18px;border-bottom:1px solid rgba(0,0,0,.06)">
+              <div style="font-size:13px;font-weight:600">Services for {{ carName }}</div>
+              <div style="font-size:11.5px;color:#78716c;margin-top:4px">Prices below already reflect the {{ carName }} band.</div>
+            </div>
+            <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+              <div style="border-bottom:1px solid rgba(0,0,0,.05)">
+                <div style="padding:10px 18px;background:#fafaf9;font:600 10.5px ui-monospace,Menlo,monospace;color:#78716c;text-transform:uppercase;letter-spacing:.06em">{{ g.name }}</div>
+                <sc-for list="{{ g.items }}" as="s" hint-placeholder-count="2">
+                  <div onClick="{{ s.toggle }}" style="{{ s.row }}" style-hover="background:#fafaf9">
+                    <div style="{{ s.box }}"></div>
+                    <div style="min-width:0">
+                      <div style="font-size:12.5px;font-weight:600">{{ s.name }}</div>
+                      <div style="font-size:11px;color:#78716c;margin-top:2px">{{ s.note }}</div>
+                    </div>
+                    <div style="margin-left:auto;text-align:right">
+                      <div style="font-size:13px;font-weight:600">{{ s.price }}</div>
+                      <div style="font-size:10.5px;color:#a8a29e">base {{ s.base }}</div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+          </sc-if>
+
+          <sc-if value="{{ step3 }}">
+          <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:18px">
+            <div style="font-size:13px;font-weight:600">Slot</div>
+            <div style="font-size:11.5px;color:#78716c;margin-top:4px">Bay capacity accounts for the {{ hours }} this job needs.</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px">
+              <sc-for list="{{ slots }}" as="s" hint-placeholder-count="12">
+                <div onClick="{{ s.pick }}" style="{{ s.style }}">
+                  <div style="font:600 12px ui-monospace,Menlo,monospace">{{ s.time }}</div>
+                  <div style="font-size:10.5px;margin-top:3px">{{ s.note }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          </sc-if>
+        </div>
+
+        <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:18px;position:sticky;top:0">
+          <div style="font-size:12px;font-weight:600;color:#78716c;text-transform:uppercase;letter-spacing:.06em">Quote</div>
+          <div style="margin-top:14px;padding-bottom:12px;border-bottom:1px solid rgba(0,0,0,.06)">
+            <div style="font-size:14px;font-weight:600">{{ carName }}</div>
+            <div style="font:11px ui-monospace,Menlo,monospace;color:#78716c;margin-top:3px">MH 12 JQ 8841 · ×{{ multLabel }} band</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:9px;padding:12px 0">
+            <sc-for list="{{ cart }}" as="c" hint-placeholder-count="2">
+              <div style="display:flex;gap:10px;font-size:12px"><div style="min-width:0">{{ c.name }}</div><div style="margin-left:auto;font-weight:600">{{ c.price }}</div></div>
+            </sc-for>
+            <sc-if value="{{ cartEmpty }}"><div style="font-size:12px;color:#a8a29e">No services picked yet.</div></sc-if>
+          </div>
+          <div style="border-top:1px solid rgba(0,0,0,.06);padding-top:12px;display:flex;flex-direction:column;gap:7px;font-size:12px;color:#57534e">
+            <div style="display:flex"><div>Subtotal</div><div style="margin-left:auto">{{ subtotal }}</div></div>
+            <div style="display:flex"><div>GST 18%</div><div style="margin-left:auto">{{ tax }}</div></div>
+            <div style="display:flex;font-size:17px;font-weight:600;color:#18181b;margin-top:4px"><div>Total</div><div style="margin-left:auto">{{ total }}</div></div>
+            <div style="display:flex;font-size:11.5px;color:#78716c"><div>Bay time</div><div style="margin-left:auto">{{ hours }}</div></div>
+          </div>
+          <div onClick="{{ next }}" style="margin-top:16px;height:38px;background:#b91c1c;color:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;cursor:pointer" style-hover="background:#991b1b">{{ nextLabel }}</div>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ isCal }}">
+      <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px">
+        <div style="padding:14px 16px;border-bottom:1px solid rgba(0,0,0,.06);display:flex;align-items:center;gap:12px">
+          <div style="font-size:13px;font-weight:600">Tue, 18 Aug</div>
+          <div style="display:flex;gap:6px;margin-left:auto">
+            <div style="height:28px;border:1px solid rgba(0,0,0,.12);border-radius:7px;padding:0 12px;display:flex;align-items:center;font-size:11.5px">Day</div>
+            <div style="height:28px;border:1px solid rgba(0,0,0,.12);border-radius:7px;padding:0 12px;display:flex;align-items:center;font-size:11.5px;color:#a8a29e">Week</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:64px repeat(4,1fr);border-bottom:1px solid rgba(0,0,0,.06)">
+          <div></div>
+          <sc-for list="{{ bayNames }}" as="b" hint-placeholder-count="4">
+            <div style="padding:9px 12px;font-size:11.5px;font-weight:600;border-left:1px solid rgba(0,0,0,.06)">{{ b }}</div>
+          </sc-for>
+        </div>
+        <div style="position:relative;display:grid;grid-template-columns:64px repeat(4,1fr)">
+          <div style="display:flex;flex-direction:column">
+            <sc-for list="{{ hoursList }}" as="h" hint-placeholder-count="10">
+              <div style="height:54px;padding:5px 10px;font:10.5px ui-monospace,Menlo,monospace;color:#a8a29e;text-align:right;border-bottom:1px solid rgba(0,0,0,.04)">{{ h }}</div>
+            </sc-for>
+          </div>
+          <sc-for list="{{ bayNames }}" as="b" hint-placeholder-count="4">
+            <div style="border-left:1px solid rgba(0,0,0,.06)">
+              <sc-for list="{{ hoursList }}" as="h" hint-placeholder-count="10">
+                <div style="height:54px;border-bottom:1px solid rgba(0,0,0,.04)"></div>
+              </sc-for>
+            </div>
+          </sc-for>
+          <sc-for list="{{ blocks }}" as="bk" hint-placeholder-count="6">
+            <div style="{{ bk.style }}">
+              <div style="font-size:11.5px;font-weight:600">{{ bk.car }}</div>
+              <div style="font-size:10.5px;opacity:.75;margin-top:2px">{{ bk.svc }}</div>
+              <div style="font:10px ui-monospace,Menlo,monospace;opacity:.7;margin-top:auto">{{ bk.who }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ isCust }}">
+      <div style="display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start">
+        <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px">
+          <div style="padding:12px 14px;border-bottom:1px solid rgba(0,0,0,.06);display:flex;gap:8px;align-items:center">
+            <div style="font-size:12.5px;font-weight:600">Customers</div>
+            <div onClick="{{ openImport }}" style="margin-left:auto;font-size:11px;font-weight:600;color:#b91c1c;cursor:pointer">Import</div>
+          </div>
+          <sc-for list="{{ customers }}" as="c" hint-placeholder-count="6">
+            <div style="{{ c.row }}">
+              <div style="font-size:12.5px;font-weight:600">{{ c.name }}</div>
+              <div style="font-size:11px;color:#78716c;margin-top:2px">{{ c.meta }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:18px">
+            <div style="display:flex;align-items:flex-start;gap:14px">
+              <div style="width:44px;height:44px;border-radius:50%;background:#e4e2df;display:flex;align-items:center;justify-content:center;font:600 14px sans-serif;color:#57534e">AS</div>
+              <div>
+                <div style="font-size:17px;font-weight:600;letter-spacing:-.3px">Aditi Sharma</div>
+                <div style="font-size:11.5px;color:#78716c;margin-top:3px">+91 98204 41120 · aditi.s@gmail.com · Customer since Mar 2023</div>
+              </div>
+              <div style="margin-left:auto;display:flex;gap:16px;text-align:right">
+                <div><div style="font-size:10.5px;color:#78716c">Lifetime</div><div style="font-size:16px;font-weight:600">₹2,14,800</div></div>
+                <div><div style="font-size:10.5px;color:#78716c">Visits</div><div style="font-size:16px;font-weight:600">11</div></div>
+              </div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px">
+            <sc-for list="{{ garage }}" as="v" hint-placeholder-count="2">
+              <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:14px">
+                <div style="height:64px;border-radius:7px;background:repeating-linear-gradient(135deg,rgba(0,0,0,.06) 0 5px,transparent 5px 10px);display:flex;align-items:flex-end;padding:7px"><span style="font:9.5px ui-monospace,Menlo,monospace;color:#78716c">vehicle photo</span></div>
+                <div style="display:flex;align-items:baseline;gap:8px;margin-top:11px">
+                  <div style="font-size:13.5px;font-weight:600">{{ v.name }}</div>
+                  <div style="{{ v.tag }}">{{ v.type }}</div>
+                </div>
+                <div style="font:11px ui-monospace,Menlo,monospace;color:#78716c;margin-top:4px">{{ v.reg }}</div>
+                <div style="font-size:11.5px;color:#57534e;margin-top:9px">{{ v.state }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px">
+            <div style="padding:13px 16px;border-bottom:1px solid rgba(0,0,0,.06);font-size:12.5px;font-weight:600">Service history</div>
+            <sc-for list="{{ history }}" as="h" hint-placeholder-count="5">
+              <div style="display:flex;gap:14px;align-items:center;padding:11px 16px;border-bottom:1px solid rgba(0,0,0,.05)">
+                <div style="font:11px ui-monospace,Menlo,monospace;color:#78716c;width:70px">{{ h.date }}</div>
+                <div style="font-size:12px;width:130px;color:#57534e">{{ h.car }}</div>
+                <div style="font-size:12.5px;font-weight:600;flex:1">{{ h.svc }}</div>
+                <div style="{{ h.tag }}">{{ h.status }}</div>
+                <div style="font-size:12.5px;font-weight:600;width:80px;text-align:right">{{ h.amt }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ isJob }}">
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:18px">
+            <div style="display:flex;align-items:baseline;gap:10px">
+              <div style="font:600 12px ui-monospace,Menlo,monospace;color:#b91c1c">JOB-2418</div>
+              <div style="font-size:18px;font-weight:600;letter-spacing:-.3px">Toyota Fortuner</div>
+              <div style="padding:3px 8px;border-radius:20px;background:rgba(0,0,0,.06);font-size:10.5px;font-weight:600">HUV</div>
+              <div style="margin-left:auto;padding:5px 11px;border-radius:20px;background:rgba(21,128,61,.1);color:#15803d;font-size:11px;font-weight:600">In progress · Bay 2</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(0,0,0,.06)">
+              <div><div style="font-size:10.5px;color:#78716c">Customer</div><div style="font-size:12.5px;font-weight:600;margin-top:3px">Aditi Sharma</div></div>
+              <div><div style="font-size:10.5px;color:#78716c">Reg</div><div style="font:12px ui-monospace,Menlo,monospace;margin-top:3px">MH 12 JQ 8841</div></div>
+              <div><div style="font-size:10.5px;color:#78716c">Promised</div><div style="font-size:12.5px;font-weight:600;margin-top:3px">Thu 6:00 PM</div></div>
+              <div><div style="font-size:10.5px;color:#78716c">Detailer</div><div style="font-size:12.5px;font-weight:600;margin-top:3px">Imran Q.</div></div>
+            </div>
+          </div>
+          <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px">
+            <div style="padding:13px 16px;border-bottom:1px solid rgba(0,0,0,.06);font-size:12.5px;font-weight:600">Work order</div>
+            <sc-for list="{{ tasks }}" as="t" hint-placeholder-count="5">
+              <div style="display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid rgba(0,0,0,.05)">
+                <div style="{{ t.box }}"></div>
+                <div><div style="font-size:12.5px;font-weight:600">{{ t.name }}</div><div style="font-size:11px;color:#78716c;margin-top:2px">{{ t.note }}</div></div>
+                <div style="margin-left:auto;font:11px ui-monospace,Menlo,monospace;color:#78716c">{{ t.time }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:16px">
+            <div style="font-size:12.5px;font-weight:600">Condition photos — intake</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px">
+              <sc-for list="{{ shots }}" as="s" hint-placeholder-count="4">
+                <div style="aspect-ratio:4/3;border-radius:7px;background:repeating-linear-gradient(135deg,rgba(0,0,0,.06) 0 5px,transparent 5px 10px);display:flex;align-items:flex-end;padding:7px"><span style="font:9.5px ui-monospace,Menlo,monospace;color:#78716c">{{ s }}</span></div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:16px">
+            <div style="font-size:11px;color:#78716c;text-transform:uppercase;letter-spacing:.06em">Order value</div>
+            <div style="font-size:24px;font-weight:600;letter-spacing:-.6px;margin-top:7px">₹1,48,500</div>
+            <div style="font-size:11.5px;color:#78716c;margin-top:3px">₹50,000 advance received</div>
+            <div style="margin-top:14px;height:34px;border:1px solid rgba(0,0,0,.12);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;cursor:pointer" style-hover="background:#fafaf9">Collect balance</div>
+          </div>
+          <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:16px">
+            <div style="font-size:12.5px;font-weight:600">Notes</div>
+            <div style="font-size:11.5px;color:#57534e;line-height:1.55;margin-top:8px;text-wrap:pretty">Deep scratch on rear left quarter, photographed at intake. Customer approved polishing before PPF. Do not wash roof rails — loose trim.</div>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ isCat }}">
+      <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px">
+        <div style="padding:14px 16px;border-bottom:1px solid rgba(0,0,0,.06);display:flex;align-items:baseline;gap:10px">
+          <div style="font-size:13px;font-weight:600">Service catalog</div>
+          <div style="font-size:11.5px;color:#78716c">Base price × car band. Edit any cell to override.</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1.6fr repeat(5,1fr);background:#fafaf9;border-bottom:1px solid rgba(0,0,0,.06)">
+          <div style="padding:9px 16px;font:600 10.5px ui-monospace,Menlo,monospace;color:#78716c;text-transform:uppercase">Service</div>
+          <sc-for list="{{ bandHeads }}" as="h" hint-placeholder-count="5">
+            <div style="padding:9px 12px;font:600 10.5px ui-monospace,Menlo,monospace;color:#78716c;text-transform:uppercase;text-align:right">{{ h }}</div>
+          </sc-for>
+        </div>
+        <sc-for list="{{ matrix }}" as="g" hint-placeholder-count="4">
+          <div>
+            <div style="padding:9px 16px;font:600 10.5px ui-monospace,Menlo,monospace;color:#b91c1c;text-transform:uppercase;letter-spacing:.06em;background:rgba(185,28,28,.04)">{{ g.name }}</div>
+            <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="2">
+              <div style="display:grid;grid-template-columns:1.6fr repeat(5,1fr);border-bottom:1px solid rgba(0,0,0,.05)" style-hover="background:#fafaf9">
+                <div style="padding:11px 16px">
+                  <div style="font-size:12.5px;font-weight:600">{{ r.name }}</div>
+                  <div style="font-size:11px;color:#78716c;margin-top:2px">{{ r.note }}</div>
+                </div>
+                <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="5">
+                  <div style="padding:11px 12px;text-align:right;font-size:12.5px;font-weight:600">{{ c }}</div>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ isInv }}">
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start">
+        <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:26px 28px">
+          <div style="display:flex;align-items:flex-start">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px"><div style="width:20px;height:20px;border-radius:5px;background:#b91c1c"></div><div style="font-size:13px;font-weight:600">Lustre Detail Co.</div></div>
+              <div style="font-size:11px;color:#78716c;line-height:1.6;margin-top:8px">Unit 4, Sunrise Industrial Estate<br>Andheri East, Mumbai 400093<br>GSTIN 27AABCL1234M1Z5</div>
+            </div>
+            <div style="margin-left:auto;text-align:right">
+              <div style="font-size:20px;font-weight:600;letter-spacing:-.4px">Invoice</div>
+              <div style="font:11.5px ui-monospace,Menlo,monospace;color:#78716c;margin-top:6px">INV-2026-0418<br>18 Aug 2026</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:26px;padding-top:18px;border-top:1px solid rgba(0,0,0,.08)">
+            <div><div style="font-size:10.5px;color:#78716c;text-transform:uppercase;letter-spacing:.06em">Billed to</div><div style="font-size:12.5px;line-height:1.6;margin-top:6px">Aditi Sharma<br>+91 98204 41120</div></div>
+            <div><div style="font-size:10.5px;color:#78716c;text-transform:uppercase;letter-spacing:.06em">Vehicle</div><div style="font-size:12.5px;line-height:1.6;margin-top:6px">Toyota Fortuner · HUV<br><span style="font-family:ui-monospace,Menlo,monospace">MH 12 JQ 8841</span></div></div>
+          </div>
+          <div style="margin-top:24px">
+            <div style="display:grid;grid-template-columns:1fr 70px 110px 110px;padding-bottom:8px;border-bottom:1px solid rgba(0,0,0,.12);font:600 10.5px ui-monospace,Menlo,monospace;color:#78716c;text-transform:uppercase">
+              <div>Description</div><div style="text-align:right">Qty</div><div style="text-align:right">Rate</div><div style="text-align:right">Amount</div>
+            </div>
+            <sc-for list="{{ invLines }}" as="l" hint-placeholder-count="3">
+              <div style="display:grid;grid-template-columns:1fr 70px 110px 110px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.05);font-size:12.5px">
+                <div><div style="font-weight:600">{{ l.name }}</div><div style="font-size:11px;color:#78716c;margin-top:2px">{{ l.note }}</div></div>
+                <div style="text-align:right">{{ l.qty }}</div>
+                <div style="text-align:right">{{ l.rate }}</div>
+                <div style="text-align:right;font-weight:600">{{ l.amt }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:18px">
+            <div style="width:260px;display:flex;flex-direction:column;gap:8px;font-size:12.5px">
+              <div style="display:flex"><div style="color:#57534e">Subtotal</div><div style="margin-left:auto">₹1,25,847</div></div>
+              <div style="display:flex"><div style="color:#57534e">GST 18%</div><div style="margin-left:auto">₹22,653</div></div>
+              <div style="display:flex"><div style="color:#57534e">Advance paid</div><div style="margin-left:auto">−₹50,000</div></div>
+              <div style="display:flex;padding-top:10px;border-top:1px solid rgba(0,0,0,.12);font-size:17px;font-weight:600"><div>Balance due</div><div style="margin-left:auto">₹98,500</div></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="height:38px;background:#b91c1c;color:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;cursor:pointer" style-hover="background:#991b1b">Record payment</div>
+          <div style="height:38px;border:1px solid rgba(0,0,0,.12);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;cursor:pointer;background:#fff" style-hover="background:#fafaf9">Send on WhatsApp</div>
+          <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:16px">
+            <div style="font-size:12.5px;font-weight:600">Payment status</div>
+            <sc-for list="{{ payments }}" as="p" hint-placeholder-count="2">
+              <div style="display:flex;gap:10px;font-size:11.5px;margin-top:10px"><div style="color:#78716c">{{ p.when }}</div><div style="margin-left:auto;font-weight:600">{{ p.amt }}</div></div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ isStaff }}">
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+          <sc-for list="{{ staffKpis }}" as="k" hint-placeholder-count="3">
+            <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:16px">
+              <div style="font-size:11px;color:#78716c;text-transform:uppercase;letter-spacing:.06em">{{ k.label }}</div>
+              <div style="font-size:24px;font-weight:600;letter-spacing:-.6px;margin-top:7px">{{ k.value }}</div>
+              <div style="font-size:11px;color:#78716c;margin-top:3px">{{ k.sub }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px">
+          <div style="padding:13px 16px;border-bottom:1px solid rgba(0,0,0,.06);font-size:12.5px;font-weight:600">Detailers — this week</div>
+          <sc-for list="{{ staff }}" as="s" hint-placeholder-count="5">
+            <div style="display:flex;gap:14px;align-items:center;padding:13px 16px;border-bottom:1px solid rgba(0,0,0,.05)">
+              <div style="width:30px;height:30px;border-radius:50%;background:#e4e2df;display:flex;align-items:center;justify-content:center;font:600 11px sans-serif;color:#57534e">{{ s.init }}</div>
+              <div style="width:150px"><div style="font-size:12.5px;font-weight:600">{{ s.name }}</div><div style="font-size:11px;color:#78716c">{{ s.role }}</div></div>
+              <div style="width:180px;font-size:11.5px;color:#57534e">{{ s.skills }}</div>
+              <div style="flex:1;min-width:0">
+                <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#78716c;margin-bottom:5px"><div>Booked {{ s.booked }}</div><div>{{ s.pct }}</div></div>
+                <div style="height:6px;border-radius:4px;background:rgba(0,0,0,.07);overflow:hidden"><div style="{{ s.bar }}"></div></div>
+              </div>
+              <div style="{{ s.tag }}">{{ s.status }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ isRep }}">
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+          <sc-for list="{{ repKpis }}" as="k" hint-placeholder-count="4">
+            <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:16px">
+              <div style="font-size:11px;color:#78716c;text-transform:uppercase;letter-spacing:.06em">{{ k.label }}</div>
+              <div style="font-size:24px;font-weight:600;letter-spacing:-.6px;margin-top:7px">{{ k.value }}</div>
+              <div style="font-size:11px;color:#15803d;margin-top:3px">{{ k.sub }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start">
+          <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:18px">
+            <div style="font-size:12.5px;font-weight:600">Revenue by month</div>
+            <div style="display:flex;align-items:flex-end;gap:14px;height:210px;margin-top:20px">
+              <sc-for list="{{ chart }}" as="c" hint-placeholder-count="8">
+                <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;height:100%">
+                  <div style="font:10px ui-monospace,Menlo,monospace;color:#78716c">{{ c.val }}</div>
+                  <div style="{{ c.bar }}"></div>
+                  <div style="font-size:10.5px;color:#78716c">{{ c.m }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px">
+            <div style="padding:13px 16px;border-bottom:1px solid rgba(0,0,0,.06);font-size:12.5px;font-weight:600">Revenue by car band</div>
+            <sc-for list="{{ bandRev }}" as="b" hint-placeholder-count="5">
+              <div style="padding:12px 16px;border-bottom:1px solid rgba(0,0,0,.05)">
+                <div style="display:flex;font-size:12px;margin-bottom:7px"><div style="font-weight:600">{{ b.name }}</div><div style="margin-left:auto;color:#57534e">{{ b.amt }}</div></div>
+                <div style="height:6px;border-radius:4px;background:rgba(0,0,0,.07);overflow:hidden"><div style="{{ b.bar }}"></div></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+
+    </div>
+  </div>
+
+  <sc-if value="{{ importOpen }}">
+  <div style="position:absolute;inset:0;background:rgba(24,24,27,.42);display:flex;align-items:center;justify-content:center;z-index:20">
+    <div style="width:540px;background:#fff;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.28);padding:24px">
+      <div style="display:flex;align-items:baseline">
+        <div><div style="font-size:16px;font-weight:600;letter-spacing:-.3px">Import customers</div><div style="font-size:11.5px;color:#78716c;margin-top:4px">Vehicles and service history come along where the source has them.</div></div>
+        <div onClick="{{ closeImport }}" style="margin-left:auto;font-size:18px;color:#a8a29e;cursor:pointer">×</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px">
+        <sc-for list="{{ sources }}" as="s" hint-placeholder-count="6">
+          <div style="border:1px solid rgba(0,0,0,.1);border-radius:9px;padding:13px;cursor:pointer" style-hover="border-color:#b91c1c;background:rgba(185,28,28,.03)">
+            <div style="font-size:12.5px;font-weight:600">{{ s.name }}</div>
+            <div style="font-size:11px;color:#78716c;margin-top:3px">{{ s.note }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="margin-top:18px;border:1px dashed rgba(0,0,0,.18);border-radius:9px;padding:20px;text-align:center">
+        <div style="font-size:12.5px;font-weight:600">Drop a CSV or Excel file</div>
+        <div style="font-size:11px;color:#78716c;margin-top:4px">We map columns after upload — name, phone, car, reg number.</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <div onClick="{{ closeImport }}" style="flex:1;height:36px;border:1px solid rgba(0,0,0,.12);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;cursor:pointer">Cancel</div>
+        <div onClick="{{ closeImport }}" style="flex:1;height:36px;background:#b91c1c;color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;cursor:pointer">Continue</div>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+</div>
+</div>
+</div>
+
+<div class="dv-opt" id="1b">
+<div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Booking, alternate UX — one screen, price matrix, no wizard</div>
+<div class="dv-card" style="width:1000px">
+<div style="padding:24px;background:#f7f7f6;color:#18181b">
+  <div style="display:flex;align-items:baseline;gap:12px">
+    <div style="font-size:16px;font-weight:600;letter-spacing:-.3px">New booking</div>
+    <div style="font-size:11.5px;color:#78716c">Front desk sees every band at once — quote over the phone without clicking through steps.</div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 280px;gap:18px;margin-top:18px;align-items:start">
+    <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px">
+      <div style="display:grid;grid-template-columns:1.5fr repeat(5,1fr);background:#fafaf9;border-bottom:1px solid rgba(0,0,0,.06)">
+        <div style="padding:10px 14px;font:600 10.5px ui-monospace,Menlo,monospace;color:#78716c;text-transform:uppercase">Service</div>
+        <div style="padding:10px 8px;font:600 10.5px ui-monospace,Menlo,monospace;color:#a8a29e;text-align:right">Hatch</div>
+        <div style="padding:10px 8px;font:600 10.5px ui-monospace,Menlo,monospace;color:#a8a29e;text-align:right">Sedan</div>
+        <div style="padding:10px 8px;font:600 10.5px ui-monospace,Menlo,monospace;color:#a8a29e;text-align:right">SUV</div>
+        <div style="padding:10px 8px;font:600 10.5px ui-monospace,Menlo,monospace;background:#b91c1c;color:#fff;text-align:right">HUV</div>
+        <div style="padding:10px 8px;font:600 10.5px ui-monospace,Menlo,monospace;color:#a8a29e;text-align:right">Luxury</div>
+      </div>
+      <sc-for list="{{ altRows }}" as="r" hint-placeholder-count="7">
+        <div style="{{ r.row }}">
+          <div style="padding:11px 14px;display:flex;gap:10px;align-items:center">
+            <div style="{{ r.box }}"></div>
+            <div><div style="font-size:12.5px;font-weight:600">{{ r.name }}</div><div style="font-size:10.5px;color:#78716c;margin-top:2px">{{ r.group }}</div></div>
+          </div>
+          <div style="padding:11px 8px;text-align:right;font-size:12px;color:#a8a29e">{{ r.c0 }}</div>
+          <div style="padding:11px 8px;text-align:right;font-size:12px;color:#a8a29e">{{ r.c1 }}</div>
+          <div style="padding:11px 8px;text-align:right;font-size:12px;color:#a8a29e">{{ r.c2 }}</div>
+          <div style="padding:11px 8px;text-align:right;font-size:12.5px;font-weight:600;background:rgba(185,28,28,.05)">{{ r.c3 }}</div>
+          <div style="padding:11px 8px;text-align:right;font-size:12px;color:#a8a29e">{{ r.c4 }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:16px">
+      <div style="font-size:11px;color:#78716c;text-transform:uppercase;letter-spacing:.06em">Booking</div>
+      <div style="height:34px;border:1px solid rgba(0,0,0,.12);border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:12px;margin-top:12px">Aditi Sharma</div>
+      <div style="height:34px;border:1px solid rgba(0,0,0,.12);border-radius:8px;display:flex;align-items:center;padding:0 10px;font:12px ui-monospace,Menlo,monospace;margin-top:8px">MH 12 JQ 8841 · HUV</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <div style="flex:1;height:34px;border:1px solid rgba(0,0,0,.12);border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:12px">Thu 20 Aug</div>
+        <div style="width:88px;height:34px;border:1px solid rgba(0,0,0,.12);border-radius:8px;display:flex;align-items:center;padding:0 10px;font-size:12px">9:00 AM</div>
+      </div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(0,0,0,.06);display:flex;flex-direction:column;gap:8px;font-size:12px">
+        <div style="display:flex"><div>PPF — Full Body</div><div style="margin-left:auto;font-weight:600">₹1,28,300</div></div>
+        <div style="display:flex"><div>Wash — Express</div><div style="margin-left:auto;font-weight:600">₹1,600</div></div>
+        <div style="display:flex;font-size:17px;font-weight:600;padding-top:10px;border-top:1px solid rgba(0,0,0,.06)"><div>₹1,53,282</div><div style="margin-left:auto;font-size:11px;color:#78716c;font-weight:400;align-self:flex-end">incl. GST</div></div>
+      </div>
+      <div style="margin-top:14px;height:36px;background:#b91c1c;color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;cursor:pointer">Confirm booking</div>
+      <div style="margin-top:8px;height:36px;border:1px solid rgba(0,0,0,.12);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;cursor:pointer">Send quote only</div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<div class="dv-opt" id="1c">
+<div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>Visual variation — dark shop-floor board, for a screen mounted in the bay</div>
+<div class="dv-card" style="width:1000px;border-color:rgba(0,0,0,.3)">
+<div style="padding:26px;background:#141413;color:#f5f5f4">
+  <div style="display:flex;align-items:baseline;gap:12px">
+    <div style="font-size:17px;font-weight:600;letter-spacing:-.3px">Floor board</div>
+    <div style="font:11.5px ui-monospace,Menlo,monospace;color:rgba(245,245,244,.45)">Tue 18 Aug · 11:42</div>
+    <div style="margin-left:auto;font:11.5px ui-monospace,Menlo,monospace;color:rgba(245,245,244,.45)">4 in bay · 3 waiting · 1 ready</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px">
+    <sc-for list="{{ darkCols }}" as="c" hint-placeholder-count="4">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid rgba(245,245,244,.14)">
+          <div style="font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:rgba(245,245,244,.6)">{{ c.name }}</div>
+          <div style="margin-left:auto;font:600 11px ui-monospace,Menlo,monospace;color:rgba(245,245,244,.35)">{{ c.count }}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+          <sc-for list="{{ c.cards }}" as="k" hint-placeholder-count="2">
+            <div style="{{ k.style }}">
+              <div style="display:flex;align-items:baseline;gap:8px">
+                <div style="font-size:13px;font-weight:600;letter-spacing:-.2px">{{ k.car }}</div>
+                <div style="margin-left:auto;font:9.5px ui-monospace,Menlo,monospace;padding:2px 6px;border-radius:20px;background:rgba(245,245,244,.1);color:rgba(245,245,244,.7)">{{ k.type }}</div>
+              </div>
+              <div style="font-size:11.5px;color:rgba(245,245,244,.6);margin-top:6px">{{ k.svc }}</div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:12px">
+                <div style="font:10.5px ui-monospace,Menlo,monospace;color:rgba(245,245,244,.45)">{{ k.who }}</div>
+                <div style="margin-left:auto;font:600 10.5px ui-monospace,Menlo,monospace;color:{{ k.etaColor }}">{{ k.eta }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</div>
+</div>
+
+</div>
+<p class="dv-next">Try next: "make <a class="dv-oid" href="#1a">1a</a>'s booking work like <a class="dv-oid" href="#1b">1b</a>" · "add a phone view of the job screen" · "apply <a class="dv-oid" href="#1c">1c</a>'s dark treatment to the whole app"</p>
+</section>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1480,&quot;height&quot;:1000}}">
+const A = "#b91c1c";
+const CARS = [
+  {name:"Hatchback", eg:"Swift, i20", m:0.85},
+  {name:"Sedan", eg:"City, Verna", m:1},
+  {name:"SUV", eg:"Creta, Seltos", m:1.2},
+  {name:"HUV", eg:"Fortuner, Safari", m:1.35},
+  {name:"Luxury", eg:"BMW, Merc", m:1.65},
+  {name:"Coupe / 2-door", eg:"Mustang, GT", m:1.45}
+];
+const SVC = [
+  {g:"Paint protection film", name:"PPF — Front Kit", note:"Bonnet, fenders, mirrors · 3 days", base:38000, hrs:22},
+  {g:"Paint protection film", name:"PPF — Full Body", note:"Full panel wrap, 10 yr warranty · 5 days", base:95000, hrs:40},
+  {g:"Ceramic coating", name:"Ceramic — 3 Year", note:"2-step polish + single layer", base:18000, hrs:10},
+  {g:"Ceramic coating", name:"Ceramic — 5 Year", note:"Paint correction + twin layer", base:28000, hrs:16},
+  {g:"Window film", name:"Window Film — Full Car", note:"Heat-reject, all glass", base:9500, hrs:4},
+  {g:"Window film", name:"Windshield Film", note:"Front glass only", base:4500, hrs:2},
+  {g:"Washing & detailing", name:"Wash — Express", note:"Foam, dry, tyre dressing · 45 min", base:1200, hrs:1},
+  {g:"Washing & detailing", name:"Wash — Premium Detail", note:"Interior deep clean + wax", base:3500, hrs:3}
+];
+const money = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const round100 = n => Math.round(n / 100) * 100;
+
+class Component extends DCLogic {
+  state = {screen:"dash", step:1, car:3, picked:{1:true,6:true}, slot:2, importOpen:false};
+
+  price(i, ci) { return round100(SVC[i].base * CARS[ci == null ? this.state.car : ci].m); }
+
+  renderVals() {
+    const s = this.state, car = CARS[s.car];
+    const nav = [
+      ["dash","Dashboard"],["cal","Calendar"],["booking","New booking"],["cust","Customers"],
+      ["job","Jobs","4"],["cat","Catalog"],["inv","Invoices","2"],["staff","Staff"],["rep","Reports"]
+    ].map(([k,label,badge]) => ({
+      label, badge,
+      go: () => this.setState({screen:k}),
+      style: "display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:7px;cursor:pointer;font-weight:" +
+        (s.screen===k?"600":"400") + ";color:" + (s.screen===k?A:"#44403c") + ";background:" + (s.screen===k?"rgba(185,28,28,.07)":"transparent")
+    }));
+    const titles = {dash:"Today",cal:"Schedule",booking:"New booking",cust:"Customers",job:"Job — JOB-2418",cat:"Services & pricing",inv:"Invoice INV-2026-0418",staff:"Staff & capacity",rep:"Reports"};
+
+    const pickedIdx = Object.keys(s.picked).filter(k=>s.picked[k]).map(Number);
+    const cart = pickedIdx.map(i => ({name:SVC[i].name, price:money(this.price(i))}));
+    const sub = pickedIdx.reduce((a,i)=>a+this.price(i),0);
+    const totalHrs = pickedIdx.reduce((a,i)=>a+SVC[i].hrs,0);
+
+    const groups = [];
+    SVC.forEach((sv,i) => {
+      let g = groups.find(x=>x.name===sv.g);
+      if (!g) groups.push(g = {name:sv.g, items:[]});
+      const on = !!s.picked[i];
+      g.items.push({
+        name:sv.name, note:sv.note, price:money(this.price(i)), base:money(sv.base),
+        toggle: () => this.setState(st => ({picked:Object.assign({}, st.picked, {[i]: !st.picked[i]})})),
+        row:"display:flex;gap:12px;align-items:center;padding:12px 18px;cursor:pointer;background:" + (on?"rgba(185,28,28,.03)":"transparent"),
+        box:"width:16px;height:16px;flex:none;border-radius:4px;border:1.5px solid " + (on?A:"rgba(0,0,0,.2)") + ";background:" + (on?A:"transparent")
+      });
+    });
+
+    const tag = (c,bg) => "padding:3px 7px;border-radius:20px;font-size:10px;font-weight:600;background:"+bg+";color:"+c+";margin-left:auto;white-space:nowrap";
+    const bar = (pct,col) => "height:100%;width:"+pct+"%;background:"+col;
+
+    const slotDefs = [["8:00","2 bays"],["9:00","2 bays"],["10:00","1 bay"],["11:00","full"],["12:00","1 bay"],["1:00","2 bays"],["2:00","full"],["3:00","1 bay"],["4:00","2 bays"],["5:00","3 bays"],["6:00","2 bays"],["7:00","1 bay"]];
+    const slots = slotDefs.map(([time,note],i) => {
+      const full = note==="full", on = s.slot===i;
+      return {time, note, pick: full?null:(()=>this.setState({slot:i})),
+        style:"padding:11px 10px;border-radius:8px;text-align:center;cursor:"+(full?"not-allowed":"pointer")+
+          ";border:1.5px solid "+(on?A:"rgba(0,0,0,.1)")+";background:"+(on?"rgba(185,28,28,.06)":full?"#f5f5f4":"#fff")+
+          ";color:"+(full?"#a8a29e":on?A:"#18181b")};
+    });
+
+    const blockDefs = [
+      [1,0,2,"Toyota Fortuner","PPF — Full Body","Imran Q.",A],
+      [2,1,3,"Honda City","Ceramic — 5 Year","Sameer P.","#0f766e"],
+      [3,0,1,"Maruti Swift","Wash — Express","Vikas B.","#57534e"],
+      [3,2,2,"Hyundai Creta","Window Film","Vikas B.","#a16207"],
+      [4,1,4,"BMW 330i","PPF — Front Kit","Imran Q.",A],
+      [1,4,2,"Tata Safari","Wash — Premium","Sameer P.","#57534e"]
+    ];
+    const blocks = blockDefs.map(([bay,row,span,car,svc,who,col]) => ({
+      car, svc, who,
+      style:"grid-column:"+(bay+1)+";grid-row:"+(row+1)+" / span "+span+";margin:3px;padding:8px 9px;border-radius:7px;display:flex;flex-direction:column;color:#fff;background:"+col+";overflow:hidden"
+    }));
+
+    const matrix = [];
+    SVC.forEach(sv => {
+      let g = matrix.find(x=>x.name===sv.g);
+      if (!g) matrix.push(g = {name:sv.g, rows:[]});
+      g.rows.push({name:sv.name, note:sv.note, cells:[0,1,2,3,4].map(ci=>money(round100(sv.base*CARS[ci].m)))});
+    });
+
+    const altRows = SVC.map((sv,i) => {
+      const on = i===1 || i===6;
+      return {name:sv.name, group:sv.g, box:"width:15px;height:15px;flex:none;border-radius:4px;border:1.5px solid "+(on?A:"rgba(0,0,0,.2)")+";background:"+(on?A:"transparent"),
+        row:"display:grid;grid-template-columns:1.5fr repeat(5,1fr);border-bottom:1px solid rgba(0,0,0,.05);background:"+(on?"rgba(185,28,28,.03)":"transparent"),
+        c0:money(round100(sv.base*CARS[0].m)), c1:money(round100(sv.base*CARS[1].m)), c2:money(round100(sv.base*CARS[2].m)),
+        c3:money(round100(sv.base*CARS[3].m)), c4:money(round100(sv.base*CARS[4].m))};
+    });
+
+    const dcard = "background:#1f1f1d;border:1px solid rgba(245,245,244,.1);border-radius:9px;padding:12px";
+    const darkCols = [
+      {name:"Waiting", count:"3", cards:[
+        {car:"Kia Seltos",type:"SUV",svc:"Ceramic — 3 Year",who:"unassigned",eta:"—",etaColor:"rgba(245,245,244,.4)",style:dcard},
+        {car:"Maruti Baleno",type:"Hatch",svc:"Wash — Express",who:"unassigned",eta:"—",etaColor:"rgba(245,245,244,.4)",style:dcard}]},
+      {name:"Prep", count:"1", cards:[
+        {car:"Honda City",type:"Sedan",svc:"Paint correction",who:"Sameer P.",eta:"40m",etaColor:"#fbbf24",style:dcard}]},
+      {name:"In bay", count:"4", cards:[
+        {car:"Toyota Fortuner",type:"HUV",svc:"PPF — Full Body · day 3/5",who:"Imran Q.",eta:"on time",etaColor:"#4ade80",style:dcard+";border-color:"+A},
+        {car:"BMW 330i",type:"Luxury",svc:"PPF — Front Kit",who:"Imran Q.",eta:"2h over",etaColor:"#f87171",style:dcard}]},
+      {name:"Ready", count:"1", cards:[
+        {car:"Hyundai Creta",type:"SUV",svc:"Window Film — Full Car",who:"QC passed",eta:"collect",etaColor:"#4ade80",style:dcard+";border-color:rgba(74,222,128,.4)"}]}
+    ];
+
+    return {
+      nav, title: titles[s.screen],
+      isDash: s.screen==="dash", isBooking: s.screen==="booking", isCal: s.screen==="cal",
+      isCust: s.screen==="cust", isJob: s.screen==="job", isCat: s.screen==="cat",
+      isInv: s.screen==="inv", isStaff: s.screen==="staff", isRep: s.screen==="rep",
+      goBooking: () => this.setState({screen:"booking", step:1}),
+      goJob: () => this.setState({screen:"job"}),
+      importOpen: s.importOpen,
+      openImport: () => this.setState({importOpen:true}),
+      closeImport: () => this.setState({importOpen:false}),
+      sources: [
+        {name:"CSV / Excel file", note:"Any spreadsheet export"},
+        {name:"Google Contacts", note:"Names and phone numbers"},
+        {name:"Tally / Busy", note:"Existing billing ledger"},
+        {name:"WhatsApp Business", note:"Chat contact list"},
+        {name:"Zoho / QuickBooks", note:"Customers and invoices"},
+        {name:"Another CRM", note:"Map fields manually"}
+      ],
+
+      kpis: [
+        {label:"Revenue today", value:"₹1,86,400", sub:"6 invoices closed"},
+        {label:"Jobs in bay", value:"4 / 4", sub:"Bays fully committed"},
+        {label:"Bookings today", value:"9", sub:"2 awaiting confirmation"},
+        {label:"Avg ticket", value:"₹31,060", sub:"+12% vs last month"}
+      ],
+      bays: [
+        {name:"Bay 1", car:"Tata Safari", job:"Wash — Premium Detail", eta:"25m left", dot:"width:7px;height:7px;border-radius:50%;background:#15803d", bar:bar(72,"#15803d")},
+        {name:"Bay 2", car:"Toyota Fortuner", job:"PPF — Full Body · day 3 of 5", eta:"day 3", dot:"width:7px;height:7px;border-radius:50%;background:"+A, bar:bar(58,A)},
+        {name:"Bay 3", car:"Hyundai Creta", job:"Window Film — Full Car", eta:"1h 10m", dot:"width:7px;height:7px;border-radius:50%;background:#a16207", bar:bar(34,"#a16207")},
+        {name:"Bay 4", car:"BMW 330i", job:"PPF — Front Kit", eta:"overdue 2h", dot:"width:7px;height:7px;border-radius:50%;background:#b91c1c", bar:bar(88,"#b91c1c")}
+      ],
+      arrivals: [
+        {time:"8:30", car:"Maruti Swift", svc:"Wash — Express", type:"Hatchback", tag:tag("#57534e","rgba(0,0,0,.06)")},
+        {time:"9:15", car:"Honda City", svc:"Ceramic — 5 Year", type:"Sedan", tag:tag("#57534e","rgba(0,0,0,.06)")},
+        {time:"11:00", car:"Kia Seltos", svc:"Ceramic — 3 Year", type:"SUV", tag:tag("#57534e","rgba(0,0,0,.06)")},
+        {time:"1:30", car:"Toyota Innova", svc:"Window Film — Full Car", type:"HUV", tag:tag(A,"rgba(185,28,28,.1)")},
+        {time:"3:00", car:"Mercedes GLC", svc:"PPF — Full Body", type:"Luxury", tag:tag(A,"rgba(185,28,28,.1)")},
+        {time:"4:45", car:"Hyundai i20", svc:"Wash — Premium Detail", type:"Hatchback", tag:tag("#57534e","rgba(0,0,0,.06)")}
+      ],
+
+      steps: [1,2,3].map(n => ({
+        label: n===1?"1 · Vehicle":n===2?"2 · Services":"3 · Slot",
+        go: () => this.setState({step:n}),
+        style:"padding:7px 13px;border-radius:20px;font-size:11.5px;font-weight:600;cursor:pointer;background:"+
+          (s.step===n?A:"#fff")+";color:"+(s.step===n?"#fff":"#78716c")+";border:1px solid "+(s.step===n?A:"rgba(0,0,0,.1)")
+      })),
+      step1: s.step===1, step2: s.step===2, step3: s.step===3,
+      carTypes: CARS.map((c,i) => ({
+        name:c.name, eg:c.eg, mult:"× " + c.m.toFixed(2) + " band",
+        pick: () => this.setState({car:i}),
+        style:"padding:13px;border-radius:9px;cursor:pointer;border:1.5px solid "+(s.car===i?A:"rgba(0,0,0,.1)")+";background:"+(s.car===i?"rgba(185,28,28,.04)":"#fff")
+      })),
+      carName: car.name, multLabel: car.m.toFixed(2),
+      groups, cart, cartEmpty: cart.length===0,
+      subtotal: money(sub), tax: money(sub*0.18), total: money(sub*1.18),
+      hours: totalHrs >= 8 ? Math.round(totalHrs/8*10)/10 + " days" : totalHrs + " hrs",
+      slots,
+      next: () => this.setState(st => ({step: st.step<3?st.step+1:3, screen: st.step<3?"booking":"job"})),
+      nextLabel: s.step===3 ? "Confirm booking" : "Continue",
+
+      bayNames:["Bay 1","Bay 2","Bay 3","Bay 4"],
+      hoursList:["8 AM","9 AM","10 AM","11 AM","12 PM","1 PM","2 PM","3 PM","4 PM","5 PM"],
+      blocks,
+
+      customers: [
+        ["Aditi Sharma","2 cars · ₹2,14,800 lifetime",true],
+        ["Rohan Mehta","1 car · ₹48,200",false],
+        ["Farah Qureshi","3 cars · ₹3,91,000",false],
+        ["Suresh Iyer","1 car · ₹12,400",false],
+        ["Neha Bansal","2 cars · ₹86,700",false],
+        ["Karan Vora","1 car · ₹1,05,000",false]
+      ].map(([name,meta,on]) => ({name, meta, row:"padding:11px 14px;border-bottom:1px solid rgba(0,0,0,.05);cursor:pointer;border-left:2px solid "+(on?A:"transparent")+";background:"+(on?"rgba(185,28,28,.03)":"transparent")})),
+      garage: [
+        {name:"Toyota Fortuner", type:"HUV", reg:"MH 12 JQ 8841", state:"PPF applied Aug 2026 · warranty to 2036", tag:tag("#57534e","rgba(0,0,0,.06)")},
+        {name:"Honda City", type:"Sedan", reg:"MH 12 AB 4402", state:"Ceramic 3-yr, due for top-up Nov 2026", tag:tag("#57534e","rgba(0,0,0,.06)")}
+      ],
+      history: [
+        {date:"18 Aug 26", car:"Toyota Fortuner", svc:"PPF — Full Body", status:"In progress", amt:"₹1,48,500", tag:tag("#15803d","rgba(21,128,61,.1)")},
+        {date:"02 Jun 26", car:"Honda City", svc:"Wash — Premium Detail", status:"Paid", amt:"₹3,500", tag:tag("#57534e","rgba(0,0,0,.06)")},
+        {date:"14 Feb 26", car:"Honda City", svc:"Ceramic — 3 Year", status:"Paid", amt:"₹18,000", tag:tag("#57534e","rgba(0,0,0,.06)")},
+        {date:"09 Nov 25", car:"Toyota Fortuner", svc:"Window Film — Full Car", status:"Paid", amt:"₹12,800", tag:tag("#57534e","rgba(0,0,0,.06)")},
+        {date:"21 Jul 25", car:"Honda City", svc:"Wash — Express", status:"Paid", amt:"₹1,200", tag:tag("#57534e","rgba(0,0,0,.06)")}
+      ],
+
+      tasks: [
+        {name:"Intake inspection + photos", note:"12 photos logged", time:"done 9:10", box:"width:16px;height:16px;border-radius:4px;background:"+A},
+        {name:"Wash and decontamination", note:"Clay bar, iron remover", time:"done 10:40", box:"width:16px;height:16px;border-radius:4px;background:"+A},
+        {name:"Paint correction — 2 step", note:"Rear left quarter scratch", time:"in progress", box:"width:16px;height:16px;border-radius:4px;border:1.5px solid "+A},
+        {name:"PPF application — panels", note:"Bonnet, roof, doors, fenders", time:"pending", box:"width:16px;height:16px;border-radius:4px;border:1.5px solid rgba(0,0,0,.2)"},
+        {name:"Final QC + handover", note:"Owner walkaround", time:"pending", box:"width:16px;height:16px;border-radius:4px;border:1.5px solid rgba(0,0,0,.2)"}
+      ],
+      shots:["front 3/4","rear left","dashboard","odometer"],
+
+      invLines: [
+        {name:"PPF — Full Body", note:"HUV band × 1.35 · 10 yr warranty", qty:"1", rate:"₹1,28,300", amt:"₹1,28,300"},
+        {name:"Paint correction — 2 step", note:"Rear left quarter", qty:"1", rate:"₹8,000", amt:"₹8,000"},
+        {name:"Loyalty credit", note:"11th visit", qty:"1", rate:"−₹10,453", amt:"−₹10,453"}
+      ],
+      payments: [
+        {when:"12 Aug · advance, UPI", amt:"₹50,000"},
+        {when:"Balance due on delivery", amt:"₹98,500"}
+      ],
+
+      staffKpis: [
+        {label:"Utilisation this week", value:"81%", sub:"Target 75%"},
+        {label:"Bay hours booked", value:"148 / 180", sub:"32 hrs still sellable"},
+        {label:"PPF-certified staff", value:"2", sub:"Bottleneck on full-body jobs"}
+      ],
+      staff: [
+        {init:"IQ", name:"Imran Qureshi", role:"Senior detailer", skills:"PPF, paint correction", booked:"38 / 40 hrs", pct:"95%", status:"In bay 2", bar:bar(95,A), tag:tag(A,"rgba(185,28,28,.1)")},
+        {init:"SP", name:"Sameer Patil", role:"Detailer", skills:"Ceramic, polishing", booked:"32 / 40 hrs", pct:"80%", status:"In bay 1", bar:bar(80,"#15803d"), tag:tag("#15803d","rgba(21,128,61,.1)")},
+        {init:"VB", name:"Vikas Bhosale", role:"Detailer", skills:"Wash, window film", booked:"29 / 40 hrs", pct:"73%", status:"Free", bar:bar(73,"#15803d"), tag:tag("#57534e","rgba(0,0,0,.06)")},
+        {init:"AN", name:"Ajay Nair", role:"Trainee", skills:"Wash, interior", booked:"24 / 40 hrs", pct:"60%", status:"Free", bar:bar(60,"#a16207"), tag:tag("#57534e","rgba(0,0,0,.06)")},
+        {init:"RD", name:"Rekha Deshmukh", role:"Front desk", skills:"Bookings, billing", booked:"40 / 40 hrs", pct:"100%", status:"At desk", bar:bar(100,"#57534e"), tag:tag("#57534e","rgba(0,0,0,.06)")}
+      ],
+
+      repKpis: [
+        {label:"Revenue MTD", value:"₹18.4L", sub:"+14% vs Jul"},
+        {label:"Jobs completed", value:"126", sub:"+9 vs Jul"},
+        {label:"Avg ticket", value:"₹31,060", sub:"+12%"},
+        {label:"Repeat rate", value:"46%", sub:"+3 pts"}
+      ],
+      chart: [["Jan",52],["Feb",61],["Mar",58],["Apr",74],["May",69],["Jun",82],["Jul",76],["Aug",91]].map(([m,v]) => ({
+        m, val:"₹"+(v/5).toFixed(1)+"L",
+        bar:"width:100%;border-radius:5px 5px 0 0;height:"+v+"%;background:"+(m==="Aug"?A:"rgba(185,28,28,.22)")
+      })),
+      bandRev: [
+        {name:"HUV", amt:"₹6.1L", bar:bar(100,A)},
+        {name:"Luxury", amt:"₹4.8L", bar:bar(78,A)},
+        {name:"SUV", amt:"₹4.2L", bar:bar(69,"rgba(185,28,28,.55)")},
+        {name:"Sedan", amt:"₹2.4L", bar:bar(39,"rgba(185,28,28,.35)")},
+        {name:"Hatchback", amt:"₹0.9L", bar:bar(15,"rgba(185,28,28,.25)")}
+      ],
+
+      altRows, matrix, bandHeads:["Hatchback","Sedan","SUV","HUV","Luxury"], darkCols
+    };
+  }
+}
+</script>
+</body>
+</html>
